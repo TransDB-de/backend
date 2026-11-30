@@ -27,20 +27,13 @@ public class ReportController(IEntryService entryService, ICmsService cms, IEntr
             return new NotFoundApiError(entryResult.FailureDetails);
         }
 
-        var cmsType = request.Type switch
-        {
-            ReportType.Edit => CmsTicketType.Edit,
-            ReportType.Other => CmsTicketType.Other,
-            _ => CmsTicketType.Report,
-        };
-
-        var ticketResult = await cms.CreateTicketAsync(entryResult.Value!.Name, request.Id.ToString(), cmsType, request.Message);
+        var ticketResult = await cms.CreateTicketAsync(entryResult.Value!.Name, request.Id.ToString(), CmsTicketType.Report, request.Message);
         if (ticketResult.IsFailed)
         {
             return new OperationFailedApiError(ticketResult.FailureDetails);
         }
 
-        await activityService.LogAsync(EntryActivity.Reported(request.Id, request.Type, ticketResult.Value, request.Message));
+        await activityService.LogAsync(EntryActivity.Reported(request.Id, ticketResult.Value, request.Message));
 
         return Ok();
     }

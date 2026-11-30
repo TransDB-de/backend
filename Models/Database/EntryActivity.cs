@@ -142,7 +142,7 @@ public class EntryActivity
         Timestamp = DateTime.UtcNow
     };
 
-    public static EntryActivity Reported(ObjectId entryId, ReportType reportType, string cmsTicketId, string comment) => new()
+    public static EntryActivity Reported(ObjectId entryId, string cmsTicketId, string comment) => new()
     {
         EntryId = entryId,
         Type = EntryActivityType.Reported,
@@ -150,7 +150,6 @@ public class EntryActivity
         Comment = comment,
         Attachments = new Dictionary<EntryActivityAttachment, object>
         {
-            [EntryActivityAttachment.ReportType] = reportType.ToString(),
             [EntryActivityAttachment.CmsTicketId] = cmsTicketId
         }
     };
