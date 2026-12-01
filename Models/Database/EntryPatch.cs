@@ -132,7 +132,7 @@ public class EntryPatchData
         }
 
         // whole-object, not field-wise: keeps add/remove expressible
-        this.Contact = FieldPatchHelper.CompareAndCreate(original.Contact, request.Contact);
+        this.Contact = FieldPatchHelper.CompareAndCreateObject(original.Contact, request.Contact);
 
         this.Website = FieldPatchHelper.CompareAndCreate(original.Website, request.Website);
         this.Email = FieldPatchHelper.CompareAndCreate(original.Email, request.Email);

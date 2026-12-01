@@ -25,14 +25,18 @@ public class EntryPatchController(
     private readonly int _itemsPerPage = config.Value.ItemsPerPage;
     
     [HttpGet]
-    public async Task<ActionResult<PaginatedResponse<EntryPatch>>> FindAllPatchesAsync([FromQuery] EntryPatchFilterRequest filter)
+    public async Task<ActionResult<PaginatedResponse<PublicEntryPatch>>> FindAllPatchesAsync([FromQuery] EntryPatchFilterRequest filter)
     {
         var databaseFilters = filter.GetDatabaseFilters();
         var paginationHelper = new PaginationHelper<EntryPatch>(_itemsPerPage, filter.Page);
 
         var (items, more) = await paginationHelper.Paginate(options => db.FindEntryPatchesAsync(databaseFilters, options));
 
-        return new PaginatedResponse<EntryPatch>(items, more);
+        var names = await db.FindEntryNamesByIdsAsync(items.Select(a => a.EntryId).Distinct());
+
+        var processedItems = items.Select((i) => new PublicEntryPatch(i, names[i.EntryId])).ToList();
+        
+        return new PaginatedResponse<PublicEntryPatch>(processedItems, more);
     }
 
     [HttpGet("{id}")]

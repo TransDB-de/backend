@@ -11,13 +11,13 @@ public interface IEntryPatchService
     /// <summary>
     /// Persists a newly proposed patch and logs the proposal as entry activity
     /// </summary>
-    Task<Result<EntryPatch>> ProposePatchAsync(EntryPatch entryPatch);
+    Task<Result<EntryPatch>> ProposePatchAsync(EntryPatch entryPatch, bool triggerActivity = true);
 
     /// <summary>
     /// Accepts an open patch: field patches are applied per decision; a removal proposal
     /// archives the entry. Fails if the patch was decided concurrently.
     /// </summary>
-    Task<Result> AcceptEntryPatchAsync(EntryPatch patch, AcceptEntryPatchRequest request, string userId);
+    Task<Result> AcceptEntryPatchAsync(EntryPatch patch, AcceptEntryPatchRequest request, string userId, bool triggerActivity = true);
 
     /// <summary>
     /// Direct edit: proposes and immediately accepts the patch in one step, all fields accepted.
@@ -35,16 +35,19 @@ public class EntryPatchService(
     IEntryActivityService activityService,
     IEntryService entryService) : IEntryPatchService
 {
-    public async Task<Result<EntryPatch>> ProposePatchAsync(EntryPatch entryPatch)
+    public async Task<Result<EntryPatch>> ProposePatchAsync(EntryPatch entryPatch, bool triggerActivity = true)
     {
         var patch = await db.InsertEntryPatchAsync(entryPatch);
 
-        await activityService.LogAsync(EntryActivity.EntryPatchProposed(patch));
+        if (triggerActivity)
+        {
+            await activityService.LogAsync(EntryActivity.EntryPatchProposed(patch));
+        }
 
         return new Result<EntryPatch>(patch);
     }
 
-    public async Task<Result> AcceptEntryPatchAsync(EntryPatch patch, AcceptEntryPatchRequest request, string userId)
+    public async Task<Result> AcceptEntryPatchAsync(EntryPatch patch, AcceptEntryPatchRequest request, string userId, bool triggerActivity = true)
     {
         // direct edits accept everything, keep default flags
         if (patch.Type != EEntryPatchType.DirectEdit)
@@ -84,17 +87,22 @@ public class EntryPatchService(
             }
         }
 
-        await activityService.LogAsync(EntryActivity.EntryPatchAccepted(patch, userId, request.Comment));
+        if (triggerActivity)
+        {
+            await activityService.LogAsync(EntryActivity.EntryPatchAccepted(patch, userId, request.Comment));
+        }
 
         return Result.Ok();
     }
 
     public async Task<Result> ApplyDirectEditAsync(EntryPatch patch, string userId)
     {
-        var proposed = await ProposePatchAsync(patch);
+        var proposed = await ProposePatchAsync(patch, false);
         if (proposed.IsFailed) return Result.Failure(proposed);
 
-        return await AcceptEntryPatchAsync(proposed.Value!, new AcceptEntryPatchRequest { Comment = patch.Comment }, userId);
+        await activityService.LogAsync(EntryActivity.DirectlyEdited(patch));
+        
+        return await AcceptEntryPatchAsync(proposed.Value!, new AcceptEntryPatchRequest { Comment = patch.Comment }, userId, false);
     }
 
     public async Task<Result> RejectEntryPatchAsync(EntryPatch patch, CommentedRequest request, string userId)

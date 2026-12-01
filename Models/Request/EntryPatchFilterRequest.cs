@@ -31,12 +31,12 @@ public class EntryPatchFilterRequest
             }
             case EEntryPatchStatusFilter.Open:
             {
-                filters.Add(Builders<EntryPatch>.Filter.Lte(p => p.Status, EEntryPatchStatus.Open));
+                filters.Add(Builders<EntryPatch>.Filter.Eq(p => p.Status, EEntryPatchStatus.Open));
                 break;
             }
             case EEntryPatchStatusFilter.Finished:
             {
-                filters.Add(Builders<EntryPatch>.Filter.Gt(p => p.Status, EEntryPatchStatus.Open));
+                filters.Add(Builders<EntryPatch>.Filter.Eq(p => p.Status, EEntryPatchStatus.Accepted));
                 break;
             }
             default:

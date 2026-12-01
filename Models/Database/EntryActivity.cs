@@ -210,6 +210,7 @@ public class EntryActivity
         Comment = patch.Comment,
         Timestamp = DateTime.UtcNow,
         Type = ComputeEntryPatchActivityType(patch),
+        UserId = patch.UserId,
     };
 
     public static EntryActivity EntryPatchAccepted(EntryPatch patch, string userId, string comment) => new()
@@ -241,5 +242,15 @@ public class EntryActivity
         Timestamp = DateTime.UtcNow,
         Type = EntryActivityType.PatchDeleted,
         Attachments = new Dictionary<EntryActivityAttachment, object>()
+    };
+    
+    public static EntryActivity DirectlyEdited(EntryPatch patch) => new()
+    {
+        EntryId = patch.EntryId,
+        UserId = patch.UserId,
+        Comment = patch.Comment,
+        Type = EntryActivityType.Edited,
+        Timestamp = DateTime.UtcNow,
+        RelatedId = patch.Id,
     };
 }

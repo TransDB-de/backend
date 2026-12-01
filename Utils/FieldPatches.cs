@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace transdb_backend_net.Utils;
 
 public class FieldPatch<T>(T? original, T? newValue)
@@ -26,6 +28,19 @@ public static class FieldPatchHelper
     public static FieldPatch<T>? CompareAndCreate<T>(T? original, T? patch)
     {
         if (EqualityComparer<T>.Default.Equals(original, patch))
+        {
+            return null;
+        }
+
+        return new FieldPatch<T>(original, patch);
+    }
+    
+    public static FieldPatch<T>? CompareAndCreateObject<T>(T? original, T? patch)
+    {
+        var originalJson = JsonSerializer.Serialize(original);
+        var patchJson = JsonSerializer.Serialize(original);
+        
+        if (originalJson == patchJson)
         {
             return null;
         }
