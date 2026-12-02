@@ -11,8 +11,8 @@ namespace transdb_backend_net.Models.Request;
 /// </summary>
 public class AcceptEntryPatchRequest
 {
-    [Required(ErrorMessage = "required"), StringLength(2000, MinimumLength = 1, ErrorMessage = "length")]
-    public string Comment { get; set; } = string.Empty;
+    [StringLength(2000, MinimumLength = 1, ErrorMessage = "length")]
+    public string? Comment { get; set; } = string.Empty;
     
     public EntryPatchData? Decisions { get; set; }
 }

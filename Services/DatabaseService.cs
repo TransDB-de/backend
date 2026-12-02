@@ -83,7 +83,7 @@ public interface IDatabaseService
 
     Task<EntryPatch?> GetEntryPatchByIdAsync(ObjectId id);
 
-    Task<List<EntryPatch>> FindEntryPatchesAsync(FilterDefinition<EntryPatch> filter, PaginationOptions pagination);
+    Task<List<EntryPatch>> FindEntryPatchesAsync(FilterDefinition<EntryPatch> filter, SortDefinition<EntryPatch> sort, PaginationOptions pagination);
 
     /// <summary>
     /// Persists a decision on a patch, guarded by status to prevent double decisions.
@@ -331,9 +331,9 @@ public class DatabaseService : IDatabaseService
     }
 
     public async Task<EntryPatch?> GetEntryPatchByIdAsync(ObjectId id) => await _entryPatches.Find(e => e.Id == id).FirstOrDefaultAsync();
-    public Task<List<EntryPatch>> FindEntryPatchesAsync(FilterDefinition<EntryPatch> filter, PaginationOptions pagination) =>
+    public Task<List<EntryPatch>> FindEntryPatchesAsync(FilterDefinition<EntryPatch> filter, SortDefinition<EntryPatch> sort, PaginationOptions pagination) =>
         _entryPatches.Find(filter)
-            .SortByDescending(a => a.Timestamp)
+            .Sort(sort)
             .Skip(pagination.Skip)
             .Limit(pagination.LimitWithOverhead)
             .ToListAsync();

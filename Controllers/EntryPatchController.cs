@@ -30,7 +30,7 @@ public class EntryPatchController(
         var databaseFilters = filter.GetDatabaseFilters();
         var paginationHelper = new PaginationHelper<EntryPatch>(_itemsPerPage, filter.Page);
 
-        var (items, more) = await paginationHelper.Paginate(options => db.FindEntryPatchesAsync(databaseFilters, options));
+        var (items, more) = await paginationHelper.Paginate(options => db.FindEntryPatchesAsync(databaseFilters.Filters, databaseFilters.Sort, options));
 
         var names = await db.FindEntryNamesByIdsAsync(items.Select(a => a.EntryId).Distinct());
 

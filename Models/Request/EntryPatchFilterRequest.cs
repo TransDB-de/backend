@@ -11,6 +11,8 @@ public enum EEntryPatchStatusFilter
     Finished,
 }
 
+public record EntryPatchDatabaseFilter(FilterDefinition<EntryPatch> Filters, SortDefinition<EntryPatch> Sort);
+
 public class EntryPatchFilterRequest
 {
     public ObjectId? EntryId { get; set; }
@@ -19,9 +21,10 @@ public class EntryPatchFilterRequest
 
     public int Page { get; set; } = 0;
     
-    public FilterDefinition<EntryPatch> GetDatabaseFilters()
+    public EntryPatchDatabaseFilter GetDatabaseFilters()
     {
         var filters = new List<FilterDefinition<EntryPatch>>();
+        var sort = Builders<EntryPatch>.Sort.Descending(p => p.Timestamp);
 
         switch (this.Status)
         {
@@ -32,6 +35,7 @@ public class EntryPatchFilterRequest
             case EEntryPatchStatusFilter.Open:
             {
                 filters.Add(Builders<EntryPatch>.Filter.Eq(p => p.Status, EEntryPatchStatus.Open));
+                sort = Builders<EntryPatch>.Sort.Ascending(p => p.Timestamp);
                 break;
             }
             case EEntryPatchStatusFilter.Finished:
@@ -49,9 +53,11 @@ public class EntryPatchFilterRequest
         {
             filters.Add(Builders<EntryPatch>.Filter.Eq(p => p.EntryId, this.EntryId));
         }
-        
-        return filters.Count == 0
-            ? Builders<EntryPatch>.Filter.Empty
-            : Builders<EntryPatch>.Filter.And(filters);
+
+        return new EntryPatchDatabaseFilter(
+            filters.Count == 0
+                ? Builders<EntryPatch>.Filter.Empty
+                : Builders<EntryPatch>.Filter.And(filters), 
+            sort);
     }
 }

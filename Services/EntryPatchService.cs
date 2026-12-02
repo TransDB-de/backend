@@ -89,7 +89,8 @@ public class EntryPatchService(
 
         if (triggerActivity)
         {
-            await activityService.LogAsync(EntryActivity.EntryPatchAccepted(patch, userId, request.Comment));
+            var comment = request.Comment ?? patch.Comment;
+            await activityService.LogAsync(EntryActivity.EntryPatchAccepted(patch, userId, comment));
         }
 
         return Result.Ok();

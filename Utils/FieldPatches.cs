@@ -4,7 +4,7 @@ namespace transdb_backend_net.Utils;
 
 public class FieldPatch<T>(T? original, T? newValue)
 {
-    // parameterless ctor for json deserialization — primary ctor params don't match property names
+    // parameterless ctor for json deserialization
     public FieldPatch() : this(default, default) { }
 
     public T? OriginalValue { get; set; } = original;
@@ -15,7 +15,7 @@ public class FieldPatch<T>(T? original, T? newValue)
 
 public class ListPatchItem<T>(T value)
 {
-    // parameterless ctor for json deserialization — primary ctor params don't match property names
+    // parameterless ctor for json deserialization
     public ListPatchItem() : this(default!) { }
 
     public T Value { get; set; } = value;
