@@ -38,7 +38,7 @@ public static class FieldPatchHelper
     public static FieldPatch<T>? CompareAndCreateObject<T>(T? original, T? patch)
     {
         var originalJson = JsonSerializer.Serialize(original);
-        var patchJson = JsonSerializer.Serialize(original);
+        var patchJson = JsonSerializer.Serialize(patch);
         
         if (originalJson == patchJson)
         {
